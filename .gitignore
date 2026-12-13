@@ -4,3 +4,5 @@ node_modules/
 .env
 .DS_Store
 .claude
+# Wrangler 로컬 상태
+.wrangler/

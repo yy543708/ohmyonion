@@ -1,0 +1,9 @@
+// Cloudflare Workers 배포 설정
+// 빌드 결과물(dist 폴더)을 정적 파일로만 올립니다. 서버 코드(Worker 스크립트)는 없습니다.
+{
+  "name": "ohmyonion",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist"
+  }
+}
