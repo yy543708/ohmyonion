@@ -24,7 +24,8 @@
 
 @media (max-width: 640px) {
   :root {
-    --brand-size: 1.1rem;
+    /* 아주 좁은 화면(400px 이하)에서는 헤더 한 줄에 들어가도록 조금씩 작아집니다. */
+    --brand-size: clamp(0.95rem, 4.3vw, 1.1rem);
   }
 }
 
@@ -50,11 +51,11 @@ body {
   overflow-x: hidden;
 }
 
-/* 필름 그레인 질감 */
+/* 필름 그레인 질감 (화면 크기만큼만 덮어 합성 비용을 줄입니다) */
 body::after {
   content: "";
   position: fixed;
-  inset: -50%;
+  inset: 0;
   z-index: 100;
   pointer-events: none;
   opacity: 0.07;
@@ -131,20 +132,37 @@ ul {
   transform: none;
 }
 
+/*
+ * 움직임 줄이기
+ * 자바스크립트가 켜져 있으면 <html> 의 is-motion-reduced 클래스를 따릅니다.
+ * (운영체제 설정이 기본값이고, 헤더의 토글 버튼으로 바꿀 수 있습니다. src/scripts/motionPreference.ts 참고)
+ * 자바스크립트가 꺼져 있으면 운영체제 설정을 그대로 따릅니다.
+ */
+html.is-motion-reduced {
+  scroll-behavior: auto;
+}
+
+.is-motion-reduced *,
+.is-motion-reduced *::before,
+.is-motion-reduced *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.has-js.is-motion-reduced [data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:not(.has-js) {
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
+  html:not(.has-js) *,
+  html:not(.has-js) *::before,
+  html:not(.has-js) *::after {
     animation: none !important;
     transition: none !important;
-  }
-
-  .has-js [data-reveal] {
-    opacity: 1;
-    transform: none;
   }
 }

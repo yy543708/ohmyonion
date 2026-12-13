@@ -60,17 +60,26 @@ const initialLayerPaths = buildOnionLayerPaths({
     transform: translate(calc(72vw - 50%), calc(52svh - 50%));
   }
 
+  /*
+   * 빛 번짐. filter: blur() 대신 그라디언트 단계를 촘촘히 두어 부드럽게 만듭니다.
+   * (큰 blur 는 고리가 다시 그려질 때마다 함께 다시 계산되어 무겁습니다)
+   * 투명도·위치만 바뀌므로 별도 층으로 올려 다시 그리지 않고 합성만 합니다.
+   */
   .onion-background__glow {
     position: absolute;
     inset: -15%;
     border-radius: 50%;
     background: radial-gradient(
       circle,
-      color-mix(in srgb, var(--color-accent) 30%, transparent) 0%,
+      color-mix(in srgb, var(--color-accent) 29%, transparent) 0%,
+      color-mix(in srgb, var(--color-accent) 27%, transparent) 12%,
       color-mix(in srgb, var(--color-accent-deep) 22%, transparent) 40%,
-      transparent 70%
+      color-mix(in srgb, var(--color-accent-deep) 13%, transparent) 55%,
+      color-mix(in srgb, var(--color-accent-deep) 5%, transparent) 66%,
+      color-mix(in srgb, var(--color-accent-deep) 1%, transparent) 74%,
+      transparent 78%
     );
-    filter: blur(40px);
+    will-change: opacity, transform;
   }
 
   .onion-background__shape {

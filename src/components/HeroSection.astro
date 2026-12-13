@@ -17,7 +17,8 @@ const currentYear = new Date().getFullYear();
 <script is:inline>
   // 첫 화면이 그려지기 전에 표시하여, 글자가 잠깐 두 번 보이는 깜빡임을 막습니다.
   document.documentElement.classList.add("has-hero-anagram");
-  document.documentElement.style.setProperty("--anagram-progress", "0");
+  // 진행도는 이 값을 쓰는 헤더에만 둡니다. (<html> 에 두면 바뀔 때마다 문서 전체 스타일을 다시 계산합니다)
+  document.querySelector("[data-site-header]")?.style.setProperty("--anagram-progress", "0");
 </script>
 
 <section class="hero-section" data-hero aria-label="첫 화면">

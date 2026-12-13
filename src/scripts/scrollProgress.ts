@@ -22,10 +22,6 @@ export function easeInCubic(progress: number): number {
   return progress ** 3;
 }
 
-export function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 /** 첫 화면에서 스크롤한 정도: 0(맨 위) ~ 1(애너그램 완성) */
 export function getHeroScrollProgress(heroElement: HTMLElement): number {
   const completionDistance = heroElement.offsetHeight * HERO_COMPLETION_RATIO;

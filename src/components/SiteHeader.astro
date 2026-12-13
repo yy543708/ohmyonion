@@ -3,6 +3,7 @@
  * 상단 헤더: 왼쪽에 홈 링크(ohmyonion) | 애너그램 단어(yoonminho), 오른쪽에 메뉴.
  * 첫 화면이 있는 페이지에서는 첫 화면의 글자들이 날아와 애너그램 단어 자리에 앉습니다.
  * 메뉴를 추가하려면 navigationItems 배열에 항목을 넣으세요.
+ * 메뉴 왼쪽의 토글 버튼으로 움직임 줄이기 모드를 켜고 끕니다. (src/scripts/motionPreference.ts)
  */
 import { profile } from "../data/profile";
 import { buildAnagramLayout, markEmphasizedLetters } from "../utils/anagram";
@@ -19,7 +20,7 @@ const navigationItems = [
 ];
 ---
 
-<header class="site-header page-gutter">
+<header class="site-header page-gutter" data-site-header>
   <div class="site-header__brand">
     <a class="site-header__home-link" href="/" aria-label={profile.siteName}>
       {
@@ -46,21 +47,50 @@ const navigationItems = [
       }
     </span>
   </div>
-  <nav aria-label="주요 메뉴">
-    <ul class="site-header__navigation">
-      {
-        navigationItems.map((navigationItem, itemIndex) => (
-          <li>
-            <a class="site-header__link" href={navigationItem.href}>
-              <span class="site-header__link-index">0{itemIndex + 1}</span>
-              {navigationItem.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
+  <div class="site-header__actions">
+    <button type="button" class="site-header__motion-toggle" data-motion-toggle aria-pressed="false">
+      <span class="site-header__motion-switch" aria-hidden="true"></span>
+      <span class="site-header__motion-label">저사양 모드</span>
+    </button>
+    <nav aria-label="주요 메뉴">
+      <ul class="site-header__navigation">
+        {
+          navigationItems.map((navigationItem, itemIndex) => (
+            <li>
+              <a class="site-header__link" href={navigationItem.href}>
+                <span class="site-header__link-index">0{itemIndex + 1}</span>
+                {navigationItem.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
 </header>
+
+<script>
+  import {
+    isMotionReduced,
+    onMotionPreferenceChange,
+    setMotionReduced,
+    watchSystemMotionPreference,
+  } from "../scripts/motionPreference";
+
+  watchSystemMotionPreference();
+
+  const motionToggleButton = document.querySelector<HTMLButtonElement>("[data-motion-toggle]");
+
+  if (motionToggleButton) {
+    const syncPressedState = (): void => {
+      motionToggleButton.setAttribute("aria-pressed", String(isMotionReduced()));
+    };
+
+    syncPressedState();
+    onMotionPreferenceChange(syncPressedState);
+    motionToggleButton.addEventListener("click", () => setMotionReduced(!isMotionReduced()));
+  }
+</script>
 
 <style>
   .site-header {
@@ -131,9 +161,86 @@ const navigationItems = [
     opacity: 0;
   }
 
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+  }
+
   .site-header__navigation {
     display: flex;
     gap: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  /* 움직임 줄이기 토글: 메뉴와 같은 글꼴에 작은 스위치를 붙입니다. */
+  .site-header__motion-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: var(--color-dim);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.4s var(--ease-out-expo);
+  }
+
+  .site-header__motion-toggle:hover,
+  .site-header__motion-toggle[aria-pressed="true"] {
+    color: var(--color-paper);
+  }
+
+  /* 메뉴용 고정폭 글꼴에는 한글이 없어 본문 글꼴로 씁니다. */
+  .site-header__motion-label {
+    font-family: var(--font-body);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .site-header__motion-toggle:focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  .site-header__motion-switch {
+    position: relative;
+    width: 1.9em;
+    height: 1.05em;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+  }
+
+  .site-header__motion-switch::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0.15em;
+    width: 0.65em;
+    height: 0.65em;
+    border-radius: 50%;
+    background-color: currentColor;
+    transform: translateY(-50%);
+    transition:
+      transform 0.4s var(--ease-out-expo),
+      background-color 0.4s var(--ease-out-expo);
+  }
+
+  /* 켜짐 상태는 <html> 클래스로 그려, 스크립트가 실행되기 전에도 올바르게 보입니다. */
+  :global(.is-motion-reduced) .site-header__motion-toggle {
+    color: var(--color-paper);
+  }
+
+  :global(.is-motion-reduced) .site-header__motion-switch {
+    border-color: var(--color-accent);
+  }
+
+  :global(.is-motion-reduced) .site-header__motion-switch::after {
+    background-color: var(--color-accent);
+    transform: translate(0.9em, -50%);
   }
 
   .site-header__link {
@@ -167,9 +274,38 @@ const navigationItems = [
     transform-origin: left;
   }
 
+  /* 헤더가 한 줄에 들어가지 않는 화면에서는 스위치만 보이고, 이름은 화면 낭독기만 읽습니다. */
+  @media (max-width: 760px) {
+    .site-header__motion-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   @media (max-width: 640px) {
+    .site-header__actions,
     .site-header__navigation {
-      gap: 0.8rem;
+      gap: 0.6rem;
+    }
+
+    .site-header__link {
+      letter-spacing: 0.02em;
+    }
+
+    /* 스위치가 작아지므로, 차지하는 폭은 그대로 두고 누를 수 있는 영역만 넓힙니다. */
+    .site-header__motion-toggle {
+      margin: -0.6rem;
+      padding: 0.6rem;
+      font-size: 0.625rem;
+    }
+
+    .site-header__motion-switch {
+      font-size: 0.625rem;
     }
 
     .site-header__link {

@@ -41,9 +41,12 @@ export function startHeroAnagram(): void {
   const sourceElements = Array.from(document.querySelectorAll<HTMLElement>("[data-anagram-source]"));
   const targetElements = Array.from(document.querySelectorAll<HTMLElement>("[data-anagram-target]"));
   const flyingElements = Array.from(document.querySelectorAll<HTMLElement>("[data-anagram-flying]"));
+  const headerElement = document.querySelector<HTMLElement>("[data-site-header]");
 
   let letterFlightPaths: LetterFlightPath[] = [];
   let isFrameScheduled = false;
+  /** 마지막으로 그린 진행도. 애너그램이 완성된 뒤 같은 상태를 다시 그리지 않는 데 씁니다. */
+  let lastRenderedProgress = Number.NaN;
 
   function measureLetterFlightPaths(): void {
     const stageRect = stageElement!.getBoundingClientRect();
@@ -75,12 +78,18 @@ export function startHeroAnagram(): void {
   function renderFrame(): void {
     isFrameScheduled = false;
 
+    // 위치를 먼저 모두 읽고 나서 스타일을 씁니다. (쓰고 바로 읽으면 브라우저가 레이아웃을 즉시 다시 계산합니다)
     const heroProgress = getHeroScrollProgress(heroElement!);
-    heroElement!.style.setProperty("--hero-progress", heroProgress.toFixed(4));
-    document.documentElement.style.setProperty("--anagram-progress", heroProgress.toFixed(4));
+    // 애너그램이 완성된 뒤에는 글자가 헤더에 머무르므로 다시 그릴 필요가 없습니다.
+    if (heroProgress >= 1 && lastRenderedProgress >= 1) return;
+    lastRenderedProgress = heroProgress;
 
     const stageRect = stageElement!.getBoundingClientRect();
     const arcHeight = window.innerHeight * FLIGHT_ARC_HEIGHT_RATIO;
+
+    const progressValue = heroProgress.toFixed(4);
+    heroElement!.style.setProperty("--hero-progress", progressValue);
+    headerElement?.style.setProperty("--anagram-progress", progressValue);
 
     for (const flightPath of letterFlightPaths) {
       const letterProgress = clamp(
@@ -109,6 +118,7 @@ export function startHeroAnagram(): void {
 
   function remeasureAndRender(): void {
     measureLetterFlightPaths();
+    lastRenderedProgress = Number.NaN;
     scheduleFrame();
   }
 

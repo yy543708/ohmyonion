@@ -41,6 +41,19 @@ const documentTitle = pageTitle ? `${pageTitle} — ${profile.siteName}` : profi
 
     <script is:inline>
       document.documentElement.classList.add("has-js");
+
+      // 움직임 줄이기: 저장된 선택이 있으면 그것을, 없으면 운영체제 설정을 첫 화면 전에 적용합니다.
+      // (규칙은 src/scripts/motionPreference.ts 와 같게 유지합니다)
+      (function () {
+        var storedPreference = null;
+        try {
+          storedPreference = localStorage.getItem("ohmyonion:motion");
+        } catch (error) {}
+        var isReduced =
+          storedPreference === "reduced" ||
+          (storedPreference !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        if (isReduced) document.documentElement.classList.add("is-motion-reduced");
+      })();
     </script>
     <title>{documentTitle}</title>
   </head>
