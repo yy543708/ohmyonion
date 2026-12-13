@@ -1,0 +1,71 @@
+---
+/**
+ * 자기소개 영역. 내용은 src/data/profile.ts 에서 수정합니다.
+ * 첫 문단은 크게, 나머지 문단은 작게 표시됩니다.
+ */
+import SectionBackdrop from "./SectionBackdrop.astro";
+import { profile } from "../data/profile";
+
+const [leadParagraph, ...detailParagraphs] = profile.introductionParagraphs;
+---
+
+<section id="about" class="about-section page-gutter">
+  <SectionBackdrop sectionNumber={1} sectionName="About" />
+
+  <div class="about-section__body">
+    <p class="about-section__lead" data-reveal>{leadParagraph}</p>
+
+    <div class="about-section__details">
+      {
+        detailParagraphs.map((paragraph, paragraphIndex) => (
+          <p data-reveal style={`--reveal-delay: ${150 + paragraphIndex * 100}ms`}>
+            {paragraph}
+          </p>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-section {
+    position: relative;
+    isolation: isolate;
+    padding-top: clamp(3rem, 7vw, 6rem);
+    padding-bottom: clamp(5rem, 12vw, 10rem);
+  }
+
+  .about-section__body {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 2rem;
+    margin-top: clamp(2rem, 7vw, 7rem);
+  }
+
+  .about-section__lead {
+    grid-column: 1 / span 9;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 4.2vw, 3.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-indent: 2.5em;
+  }
+
+  .about-section__details {
+    grid-column: 8 / span 5;
+    display: grid;
+    gap: 1rem;
+    color: var(--color-dim);
+  }
+
+  @media (max-width: 800px) {
+    .about-section__lead,
+    .about-section__details {
+      grid-column: 1 / -1;
+    }
+
+    .about-section__lead {
+      text-indent: 0;
+    }
+  }
+</style>

@@ -1,0 +1,150 @@
+/*
+ * 디자인 토큰 — 색상·글꼴·간격은 이 블록에서 수정합니다.
+ * 콘셉트: "Layers" — 어두운 종이 위에 겹겹이 쌓인 적양파의 결.
+ */
+:root {
+  --color-ink: #0f0e0d;
+  --color-paper: #efe9df;
+  --color-dim: #8a847b;
+  --color-accent: #ff4d7d;
+  --color-accent-deep: #6b2d8f;
+  --color-line: color-mix(in srgb, var(--color-paper) 14%, transparent);
+
+  --font-display: "Instrument Serif", "Nanum Myeongjo", serif;
+  --font-body: "Pretendard Variable", "Pretendard", -apple-system, "Malgun Gothic", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --page-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --header-height: 4.5rem;
+  /* 화면 너비와 높이 중 더 좁은 쪽에 맞춰 첫 화면 문구가 한 화면에 들어오게 합니다. */
+  --hero-title-size: clamp(4rem, min(17vw, 22svh), 16rem);
+  --brand-size: 1.6rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --brand-size: 1.1rem;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-ink);
+}
+
+body {
+  margin: 0;
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-x: hidden;
+}
+
+/* 필름 그레인 질감 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 공통 요소 */
+.page-gutter {
+  padding-inline: var(--page-gutter);
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+
+/* 화면에는 보이지 않고 스크린 리더만 읽는 요소 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 스크롤 등장 효과 (자바스크립트가 켜져 있을 때만 숨김) */
+.has-js [data-reveal] {
+  opacity: 0;
+  transform: translateY(2rem);
+  transition:
+    opacity 1s var(--ease-out-expo),
+    transform 1s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.has-js [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .has-js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

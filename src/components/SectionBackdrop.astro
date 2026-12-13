@@ -1,0 +1,61 @@
+---
+/**
+ * 섹션 배경 제목.
+ * 섹션 번호와 이름을 아주 크고 옅게 깔아, 어느 섹션인지 알 수 있으면서도 본문 읽기를 방해하지 않습니다.
+ * 섹션을 읽는 동안 화면 상단에 머물도록 sticky 로 배치됩니다.
+ *
+ * 사용법: position: relative 인 섹션 안 맨 앞에 넣습니다.
+ *   <SectionBackdrop sectionNumber={1} sectionName="About" />
+ */
+
+interface Props {
+  sectionNumber: number;
+  sectionName: string;
+}
+
+const { sectionNumber, sectionName } = Astro.props;
+const formattedSectionNumber = String(sectionNumber).padStart(2, "0");
+---
+
+<h2 class="visually-hidden">{sectionName}</h2>
+<div class="section-backdrop" aria-hidden="true">
+  <p class="section-backdrop__title">
+    <span class="section-backdrop__number">{formattedSectionNumber}</span>
+    <span class="section-backdrop__name">{sectionName}</span>
+  </p>
+</div>
+
+<style>
+  .section-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: clip;
+  }
+
+  .section-backdrop__title {
+    position: sticky;
+    top: calc(var(--header-height) - 1rem);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.08em;
+    padding-inline: var(--page-gutter);
+    font-family: var(--font-display);
+    font-size: clamp(5.5rem, 19vw, 18rem);
+    font-style: italic;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--color-paper) 6%, transparent);
+  }
+
+  .section-backdrop__number {
+    margin-top: 0.12em;
+    font-family: var(--font-mono);
+    font-size: 0.16em;
+    font-style: normal;
+    letter-spacing: 0;
+    color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+</style>

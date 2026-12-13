@@ -1,0 +1,207 @@
+---
+/**
+ * 프로젝트 목록의 한 줄.
+ * url 이 있으면 줄 전체가 링크가 되고, 마우스를 올리면 강조색이 차오릅니다.
+ * 진행 상태와 태그는 제목 바로 옆에 배지로 표시됩니다.
+ */
+import type { Project } from "../data/projects";
+import { projectStatusLabels } from "../data/projects";
+
+interface Props {
+  project: Project;
+  projectNumber: number;
+}
+
+const { project, projectNumber } = Astro.props;
+const hasLink = Boolean(project.url);
+const isExternalLink = project.url?.startsWith("http") ?? false;
+const RowElement = hasLink ? "a" : "div";
+const formattedNumber = String(projectNumber).padStart(2, "0");
+---
+
+<RowElement
+  class:list={["project-row", { "project-row--linked": hasLink }]}
+  href={project.url}
+  target={isExternalLink ? "_blank" : undefined}
+  rel={isExternalLink ? "noopener noreferrer" : undefined}
+>
+  <span class="project-row__number mono-label">{formattedNumber}</span>
+
+  <div class="project-row__main">
+    <div class="project-row__heading">
+      <h3 class="project-row__title">{project.title}</h3>
+      <ul class="project-row__badges" aria-label="상태와 태그">
+        <li class:list={["project-row__badge", "project-row__status", `project-row__status--${project.status}`]}>
+          <span class="project-row__status-dot" aria-hidden="true"></span>
+          {projectStatusLabels[project.status]}
+        </li>
+        {project.tags?.map((tag) => <li class="project-row__badge">{tag}</li>)}
+      </ul>
+    </div>
+    <p class="project-row__description">{project.description}</p>
+  </div>
+
+  <span class="project-row__arrow" aria-hidden="true">{hasLink ? "→" : "·"}</span>
+</RowElement>
+
+<style>
+  .project-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4rem 1fr 3rem;
+    align-items: center;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem) var(--page-gutter);
+    border-top: 1px solid var(--color-line);
+    isolation: isolate;
+    overflow: hidden;
+    transition: color 0.5s var(--ease-out-expo);
+  }
+
+  /* 마우스를 올리면 왼쪽에서 오른쪽으로 차오르는 강조색 배경 */
+  .project-row--linked::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+
+  .project-row--linked:hover::before {
+    transform: scaleX(1);
+  }
+
+  .project-row--linked:hover {
+    color: var(--color-ink);
+  }
+
+  .project-row--linked:hover .mono-label,
+  .project-row--linked:hover .project-row__description {
+    color: var(--color-ink);
+  }
+
+  .project-row__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+
+  .project-row--linked:hover .project-row__heading {
+    transform: translateX(0.75rem);
+  }
+
+  .project-row__title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5.5vw, 4.75rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .project-row--linked:hover .project-row__title {
+    font-style: italic;
+  }
+
+  /* 상태·태그 배지 */
+  .project-row__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .project-row__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--color-paper) 30%, transparent);
+    border-radius: 999px;
+    font-size: clamp(0.9375rem, 1.3vw, 1.125rem);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-paper);
+    white-space: nowrap;
+    transition:
+      color 0.4s var(--ease-out-expo),
+      border-color 0.4s var(--ease-out-expo),
+      background-color 0.4s var(--ease-out-expo);
+  }
+
+  .project-row__status-dot {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  /* 운영 중: 강조색으로 채워 가장 눈에 띄게 */
+  .project-row__status--live {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  /* 준비 중: 밝은 실선 테두리 */
+  .project-row__status--in-progress {
+    border-color: var(--color-paper);
+  }
+
+  /* 보관됨: 흐리게 */
+  .project-row__status--archived {
+    color: var(--color-dim);
+    border-color: var(--color-line);
+  }
+
+  /* 강조색 배경 위에서는 배지를 어두운 색으로 반전 */
+  .project-row--linked:hover .project-row__badge {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .project-row--linked:hover .project-row__status--live {
+    background-color: var(--color-ink);
+    color: var(--color-accent);
+  }
+
+  .project-row__description {
+    margin-top: 0.6rem;
+    max-width: 34rem;
+    color: var(--color-dim);
+    font-size: 0.9375rem;
+  }
+
+  .project-row__arrow {
+    justify-self: end;
+    font-size: 2rem;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+
+  .project-row--linked:hover .project-row__arrow {
+    transform: rotate(-45deg);
+  }
+
+  @media (max-width: 700px) {
+    .project-row {
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem 1rem;
+    }
+
+    .project-row__number {
+      grid-column: 1 / -1;
+    }
+
+    .project-row__badge {
+      font-size: 0.875rem;
+    }
+
+    .project-row__arrow {
+      grid-row: 2;
+      grid-column: 2;
+      align-self: start;
+    }
+  }
+</style>

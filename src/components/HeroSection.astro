@@ -1,0 +1,227 @@
+---
+/**
+ * 첫 화면.
+ * 큰 문구(oh, my onion.)가 스크롤에 따라 최종 단어(yoonminho)로 재배열되며 헤더로 올라갑니다.
+ * 문구는 src/data/profile.ts 의 heroAnagram 에서, 움직임은 src/scripts/heroAnagram.ts 에서 수정합니다.
+ */
+import { profile } from "../data/profile";
+import { buildAnagramLayout } from "../utils/anagram";
+
+const { titleLines, resolvedWord } = profile.heroAnagram;
+const { sourceLines } = buildAnagramLayout(titleLines, resolvedWord);
+const movableCharacters = sourceLines.flat().filter((sourceCharacter) => sourceCharacter.movableIndex !== null);
+
+const currentYear = new Date().getFullYear();
+---
+
+<script is:inline>
+  // 첫 화면이 그려지기 전에 표시하여, 글자가 잠깐 두 번 보이는 깜빡임을 막습니다.
+  document.documentElement.classList.add("has-hero-anagram");
+  document.documentElement.style.setProperty("--anagram-progress", "0");
+</script>
+
+<section class="hero-section" data-hero aria-label="첫 화면">
+  <div class="hero-section__stage page-gutter" data-hero-stage>
+    <div class="hero-section__top hero-section__fading">
+      <span class="mono-label">Personal Index</span>
+      <span class="mono-label">©{currentYear}</span>
+    </div>
+
+    <h1 class="hero-section__title" aria-label={`${titleLines.join(" ")} — ${resolvedWord}`}>
+      {
+        sourceLines.map((sourceLine, lineIndex) => (
+          <span class:list={["hero-section__title-line", { "is-emphasized": sourceLine[0]?.isEmphasized }]}>
+            {sourceLine.map((sourceCharacter) =>
+              sourceCharacter.movableIndex === null ? (
+                <span class="hero-section__punctuation">
+                  <span class="hero-section__punctuation-glyph" style={`--intro-delay: ${300 + lineIndex * 120}ms`}>
+                    {sourceCharacter.character}
+                  </span>
+                </span>
+              ) : (
+                <span class="hero-section__letter" data-anagram-source={sourceCharacter.movableIndex}>
+                  {sourceCharacter.character}
+                </span>
+              ),
+            )}
+          </span>
+        ))
+      }
+    </h1>
+
+    <div class="hero-section__bottom hero-section__fading">
+      <p class="hero-section__intro">
+        <span class="hero-section__name">{profile.name}</span>
+        <span class="hero-section__headline">{profile.headline}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="anagram-layer" aria-hidden="true">
+  {
+    movableCharacters.map((movableCharacter) => (
+      <span
+        class:list={["anagram-layer__letter", { "is-emphasized": movableCharacter.isEmphasized }]}
+        data-anagram-flying={movableCharacter.movableIndex}
+      >
+        <span class="anagram-layer__glyph" style={`--intro-delay: ${80 + movableCharacter.movableIndex! * 70}ms`}>
+          {movableCharacter.character}
+        </span>
+      </span>
+    ))
+  }
+</div>
+
+<script>
+  import { startHeroAnagram } from "../scripts/heroAnagram";
+
+  startHeroAnagram();
+</script>
+
+<style>
+  /*
+   * 첫 화면은 고정되지 않고 그대로 위로 스크롤됩니다.
+   * 글자들이 헤더로 날아가는 동안 아래의 소개 영역이 비워진 자리로 올라옵니다.
+   */
+  .hero-section {
+    position: relative;
+  }
+
+  .hero-section__stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100svh;
+    padding-top: calc(var(--header-height) + 1.5rem);
+    padding-bottom: 2rem;
+  }
+
+  /* 스크롤을 시작하면 먼저 사라지는 요소 */
+  .hero-section__fading {
+    opacity: calc(1 - var(--hero-progress, 0) * 3);
+  }
+
+  .hero-section__top {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .hero-section__title {
+    display: flex;
+    flex-direction: column;
+    margin-block: 2rem;
+    font-family: var(--font-display);
+    font-size: var(--hero-title-size);
+    line-height: 0.86;
+    letter-spacing: -0.035em;
+  }
+
+  .hero-section__title-line.is-emphasized {
+    padding-left: 0.6em;
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  .hero-section__letter,
+  .hero-section__punctuation,
+  .hero-section__punctuation-glyph {
+    display: inline-block;
+    line-height: 1;
+  }
+
+  /* 자리만 차지하고, 실제로 보이는 글자는 .anagram-layer 에서 그립니다. */
+  :global(.has-hero-anagram) .hero-section__letter {
+    opacity: 0;
+  }
+
+  .hero-section__punctuation {
+    opacity: calc(1 - var(--hero-progress, 0) * 5);
+  }
+
+  .hero-section__punctuation-glyph {
+    animation: letter-rise 1.2s var(--ease-out-expo) both;
+    animation-delay: var(--intro-delay);
+  }
+
+  .hero-section__bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .hero-section__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-width: 26rem;
+  }
+
+  .hero-section__name {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .hero-section__headline {
+    color: var(--color-dim);
+  }
+
+  /* 실제로 움직이는 글자들 (화면 전체에 고정된 층) */
+  .anagram-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  :global(.is-anagram-ready) .anagram-layer {
+    visibility: visible;
+  }
+
+  .anagram-layer__letter {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-family: var(--font-display);
+    font-size: var(--hero-title-size);
+    line-height: 1;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .anagram-layer__letter.is-emphasized {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  .anagram-layer__glyph {
+    display: inline-block;
+  }
+
+  :global(.is-anagram-ready) .anagram-layer__glyph {
+    animation: letter-rise 1.2s var(--ease-out-expo) both;
+    animation-delay: var(--intro-delay);
+  }
+
+  @keyframes letter-rise {
+    from {
+      opacity: 0;
+      transform: translateY(45%);
+      filter: blur(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-section__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

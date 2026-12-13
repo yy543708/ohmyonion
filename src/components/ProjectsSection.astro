@@ -1,0 +1,45 @@
+---
+/**
+ * 프로젝트 인덱스. 목록은 src/data/projects.ts 에서 관리합니다.
+ */
+import ProjectRow from "./ProjectRow.astro";
+import SectionBackdrop from "./SectionBackdrop.astro";
+import { projects } from "../data/projects";
+
+const hasProjects = projects.length > 0;
+---
+
+<section id="projects" class="projects-section">
+  <SectionBackdrop sectionNumber={2} sectionName="Projects" />
+
+  {
+    hasProjects ? (
+      <ul class="projects-section__list">
+        {projects.map((project, projectIndex) => (
+          <li data-reveal style={`--reveal-delay: ${projectIndex * 80}ms`}>
+            <ProjectRow project={project} projectNumber={projectIndex + 1} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="projects-section__empty page-gutter">곧 첫 번째 겹이 벗겨집니다.</p>
+    )
+  }
+</section>
+
+<style>
+  .projects-section {
+    position: relative;
+    isolation: isolate;
+    padding-top: clamp(6rem, 16vw, 14rem);
+    padding-bottom: clamp(5rem, 12vw, 10rem);
+  }
+
+  .projects-section__list {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .projects-section__empty {
+    color: var(--color-dim);
+  }
+</style>

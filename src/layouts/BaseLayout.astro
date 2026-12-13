@@ -1,0 +1,72 @@
+---
+/**
+ * 모든 페이지가 공유하는 기본 틀 (head, 글꼴, 헤더, 푸터, 스크롤 등장 효과)
+ * 새 페이지를 만들 때 이 레이아웃으로 감싸면 같은 디자인이 적용됩니다.
+ */
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { profile } from "../data/profile";
+import "../styles/global.css";
+
+interface Props {
+  /** 페이지 제목. 생략하면 사이트 이름만 표시됩니다. */
+  pageTitle?: string;
+  /** 검색 엔진·링크 미리보기용 설명 */
+  pageDescription?: string;
+}
+
+const { pageTitle, pageDescription = profile.headline } = Astro.props;
+const documentTitle = pageTitle ? `${pageTitle} — ${profile.siteName}` : profile.siteName;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDescription} />
+    <meta name="theme-color" content="#0f0e0d" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Nanum+Myeongjo:wght@400;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+
+    <script is:inline>
+      document.documentElement.classList.add("has-js");
+    </script>
+    <title>{documentTitle}</title>
+  </head>
+  <body>
+    <SiteHeader />
+    <main>
+      <slot />
+    </main>
+    <SiteFooter />
+
+    <script>
+      // data-reveal 속성이 있는 요소가 화면에 들어오면 부드럽게 나타나게 합니다.
+      const revealObserver = new IntersectionObserver(
+        (observedEntries) => {
+          for (const observedEntry of observedEntries) {
+            if (!observedEntry.isIntersecting) continue;
+            observedEntry.target.classList.add("is-revealed");
+            revealObserver.unobserve(observedEntry.target);
+          }
+        },
+        { rootMargin: "0px 0px -10% 0px" },
+      );
+
+      document.querySelectorAll("[data-reveal]").forEach((revealElement) => {
+        revealObserver.observe(revealElement);
+      });
+    </script>
+  </body>
+</html>

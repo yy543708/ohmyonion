@@ -1,0 +1,183 @@
+---
+/**
+ * 상단 헤더: 왼쪽에 홈 링크(ohmyonion) | 애너그램 단어(yoonminho), 오른쪽에 메뉴.
+ * 첫 화면이 있는 페이지에서는 첫 화면의 글자들이 날아와 애너그램 단어 자리에 앉습니다.
+ * 메뉴를 추가하려면 navigationItems 배열에 항목을 넣으세요.
+ */
+import { profile } from "../data/profile";
+import { buildAnagramLayout, markEmphasizedLetters } from "../utils/anagram";
+
+const { titleLines, resolvedWord } = profile.heroAnagram;
+const { sourceLines, targetLetters } = buildAnagramLayout(titleLines, resolvedWord);
+// 사이트 이름에서도 애너그램과 같은 글자(m, y)를 강조색으로 표시합니다.
+const siteNameLetters = markEmphasizedLetters(profile.siteName, sourceLines);
+
+const navigationItems = [
+  { label: "About", href: "/#about" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Contact", href: "/#contact" },
+];
+---
+
+<header class="site-header page-gutter">
+  <div class="site-header__brand">
+    <a class="site-header__home-link" href="/" aria-label={profile.siteName}>
+      {
+        siteNameLetters.map((siteNameLetter) => (
+          <span class:list={{ "site-header__highlight": siteNameLetter.isEmphasized }} aria-hidden="true">
+            {siteNameLetter.character}
+          </span>
+        ))
+      }
+    </a>
+    <span class="site-header__divider" aria-hidden="true">|</span>
+    <span class="site-header__anagram">
+      <span class="visually-hidden">{resolvedWord}</span>
+      {
+        targetLetters.map((targetLetter) => (
+          <span
+            class:list={["site-header__anagram-letter", { "is-emphasized": targetLetter.isEmphasized }]}
+            data-anagram-target={targetLetter.movableIndex}
+            aria-hidden="true"
+          >
+            {targetLetter.character}
+          </span>
+        ))
+      }
+    </span>
+  </div>
+  <nav aria-label="주요 메뉴">
+    <ul class="site-header__navigation">
+      {
+        navigationItems.map((navigationItem, itemIndex) => (
+          <li>
+            <a class="site-header__link" href={navigationItem.href}>
+              <span class="site-header__link-index">0{itemIndex + 1}</span>
+              {navigationItem.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-height);
+    background: linear-gradient(
+      to bottom,
+      var(--color-ink) 0%,
+      color-mix(in srgb, var(--color-ink) 75%, transparent) 55%,
+      transparent 100%
+    );
+  }
+
+  .site-header__brand {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45em;
+    font-family: var(--font-display);
+    font-size: var(--brand-size);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .site-header__home-link {
+    font-style: italic;
+    transition: color 0.4s var(--ease-out-expo);
+  }
+
+  .site-header__home-link:hover {
+    color: var(--color-dim);
+  }
+
+  /* 사이트 이름과 애너그램 단어에서 같은 글자(m, y)를 같은 강조색으로 */
+  .site-header__highlight {
+    color: var(--color-accent);
+  }
+
+  /* 애너그램이 거의 완성될 즈음 나타나는 구분선 */
+  .site-header__divider {
+    color: var(--color-dim);
+    font-family: var(--font-body);
+    font-weight: 200;
+    opacity: clamp(0, (var(--anagram-progress, 1) - 0.5) * 2, 1);
+  }
+
+  .site-header__anagram {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .site-header__anagram-letter {
+    display: inline-block;
+    line-height: 1;
+  }
+
+  .site-header__anagram-letter.is-emphasized {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  /* 첫 화면이 있는 페이지에서는 날아오는 글자가 대신 보입니다. */
+  :global(.has-hero-anagram) .site-header__anagram-letter {
+    opacity: 0;
+  }
+
+  .site-header__navigation {
+    display: flex;
+    gap: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .site-header__link {
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .site-header__link-index {
+    margin-right: 0.4em;
+    opacity: 0.5;
+  }
+
+  .site-header__link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s var(--ease-out-expo);
+  }
+
+  .site-header__link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  @media (max-width: 640px) {
+    .site-header__navigation {
+      gap: 0.8rem;
+    }
+
+    .site-header__link {
+      font-size: 0.625rem;
+    }
+
+    .site-header__link-index {
+      display: none;
+    }
+  }
+</style>
