@@ -22,6 +22,8 @@ const currentYear = new Date().getFullYear();
 </script>
 
 <section class="hero-section" data-hero aria-label="첫 화면">
+  <!-- 애너그램이 완성되기까지의 스크롤 구간. 높이는 src/scripts/heroAnagram.ts 가 정합니다. -->
+  <div class="hero-section__timeline" data-hero-timeline aria-hidden="true"></div>
   <div class="hero-section__stage page-gutter" data-hero-stage>
     <div class="hero-section__top hero-section__fading">
       <span class="mono-label">Personal Index</span>
@@ -87,6 +89,17 @@ const currentYear = new Date().getFullYear();
    */
   .hero-section {
     position: relative;
+  }
+
+  /* 스크롤 연동 애니메이션의 기준이 되는 보이지 않는 막대 (첫 화면 맨 위에서 시작) */
+  .hero-section__timeline {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 70%;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .hero-section__stage {

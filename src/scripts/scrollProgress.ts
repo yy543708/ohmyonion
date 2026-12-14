@@ -4,7 +4,7 @@
  */
 
 /** 첫 화면 높이의 이 비율만큼 스크롤하면 애너그램이 완성됩니다. */
-const HERO_COMPLETION_RATIO = 0.7;
+export const HERO_COMPLETION_RATIO = 0.7;
 
 export function clamp(value: number, minimum = 0, maximum = 1): number {
   return Math.min(Math.max(value, minimum), maximum);
